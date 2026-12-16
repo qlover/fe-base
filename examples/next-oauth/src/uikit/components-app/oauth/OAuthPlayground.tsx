@@ -8,8 +8,10 @@ import {
   ExclamationCircleIcon,
   InformationCircleIcon
 } from '@heroicons/react/24/outline';
+import { ExecutorError } from '@qlover/fe-corekit/executor';
 import { Button, buttonClassName } from '@qlover/next-kit/client';
 import { usePageI18nMapping } from '@qlover/next-kit/client';
+import { isI18nKey } from '@qlover/next-kit/common';
 import {
   computePkceS256Challenge,
   generatePkceVerifier
@@ -62,6 +64,19 @@ const iconClassName = 'h-4 w-4';
 type ValidateResult =
   | { valid: true; data: OAuthAuthorizePageData }
   | { valid: false; error: { errorKey: string; message: string } };
+
+function playgroundErrorText(err: unknown, fallback: string): string {
+  if (err instanceof ExecutorError) {
+    if (err.message && err.message !== err.id && !isI18nKey(err.message)) {
+      return err.message;
+    }
+    return fallback;
+  }
+  if (err instanceof Error && err.message && !isI18nKey(err.message)) {
+    return err.message;
+  }
+  return fallback;
+}
 
 function PlaygroundAlert(props: {
   variant: 'error' | 'success' | 'warning' | 'info';
@@ -226,9 +241,7 @@ export function OAuthPlayground() {
         setClientId(list[0].client_id);
       }
     } catch (err) {
-      setErrorMessage(
-        err instanceof Error ? err.message : 'Failed to load clients'
-      );
+      setErrorMessage(playgroundErrorText(err, 'Failed to load clients'));
     } finally {
       setClientsLoading(false);
     }
@@ -271,9 +284,7 @@ export function OAuthPlayground() {
         }
       } catch (err) {
         if (!cancelled) {
-          setErrorMessage(
-            err instanceof Error ? err.message : 'Failed to load client'
-          );
+          setErrorMessage(playgroundErrorText(err, 'Failed to load client'));
         }
       }
     })();
@@ -338,7 +349,7 @@ export function OAuthPlayground() {
       );
       setValidateResult(result);
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : 'Validation failed');
+      setErrorMessage(playgroundErrorText(err, 'Validation failed'));
     } finally {
       setValidating(false);
     }
@@ -371,9 +382,7 @@ export function OAuthPlayground() {
         setRedirectPreview(redirectUrl);
         setCallback(parseOAuthCallbackUrl(redirectUrl));
       } catch (err) {
-        setErrorMessage(
-          err instanceof Error ? err.message : 'Consent submission failed'
-        );
+        setErrorMessage(playgroundErrorText(err, 'Consent submission failed'));
       } finally {
         setConsentLoading(false);
       }
@@ -425,9 +434,7 @@ export function OAuthPlayground() {
       const result = await readOAuthMachineJson(res);
       setTokenResponse({ status: res.status, body: result });
     } catch (err) {
-      setErrorMessage(
-        err instanceof Error ? err.message : 'Token exchange failed'
-      );
+      setErrorMessage(playgroundErrorText(err, 'Token exchange failed'));
     } finally {
       setTokenLoading(false);
     }
@@ -456,7 +463,7 @@ export function OAuthPlayground() {
       const result = await readOAuthMachineJson(res);
       setUserinfoResponse({ status: res.status, body: result });
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : 'Userinfo failed');
+      setErrorMessage(playgroundErrorText(err, 'Userinfo failed'));
     } finally {
       setUserinfoLoading(false);
     }

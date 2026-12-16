@@ -6,7 +6,7 @@ import {
 import { inject, injectable } from '@shared/container';
 import {
   API_ADMIN_USERS_CANNOT_CHANGE_SELF,
-  API_NOT_AUTHORIZED
+  API_LOGIN_REQUIRED
 } from '@config/i18n-identifier/api';
 import {
   adminSystemRolePatchSchema,
@@ -70,10 +70,7 @@ export class AdminUsersController {
 
   protected assertNotSelf(targetUserId: string, actorUserId: string): void {
     if (targetUserId === actorUserId) {
-      throw new ExecutorError(
-        API_ADMIN_USERS_CANNOT_CHANGE_SELF,
-        'Cannot change your own system role'
-      );
+      throw new ExecutorError(API_ADMIN_USERS_CANNOT_CHANGE_SELF);
     }
   }
 
@@ -82,7 +79,7 @@ export class AdminUsersController {
       (await this.oauthUserService.getSessionUser()) ??
       (await this.oauthUserService.getUser(false));
     if (!actor?.id) {
-      throw new ExecutorError(API_NOT_AUTHORIZED, 'Not authorized');
+      throw new ExecutorError(API_LOGIN_REQUIRED);
     }
     return actor.id;
   }

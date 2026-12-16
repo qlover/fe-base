@@ -7,7 +7,10 @@ import {
 import { isI18nKey } from '@qlover/next-kit/common';
 import { inject, injectable } from '@shared/container';
 import { LOGIN_REASON } from '@config/common';
-import { API_NOT_AUTHORIZED } from '@config/i18n-identifier/api';
+import {
+  API_LOGIN_REQUIRED,
+  API_NOT_AUTHORIZED
+} from '@config/i18n-identifier/api';
 import { I } from '@config/ioc-identifiter';
 import type { UserServiceInterface } from '@interfaces/UserServiceInterface';
 import type { RouterService } from './RouterService';
@@ -63,13 +66,21 @@ export class DialogErrorPlugin implements LifecyclePluginInterface<
     }
 
     if (handleError instanceof ExecutorError) {
-      if (handleError.id === API_NOT_AUTHORIZED) {
+      if (
+        handleError.id === API_LOGIN_REQUIRED ||
+        handleError.id === API_NOT_AUTHORIZED
+      ) {
         this.handleNotAuthorized();
         return;
       }
       if (this.isI18nMessage(handleError.id)) {
-        this.dialogHandler.error(this.i18nService.t(handleError.id));
-      } else {
+        const text = this.i18nService.t(handleError.id);
+        this.dialogHandler.error(text === handleError.id ? '' : text);
+      } else if (
+        handleError.message &&
+        handleError.message !== handleError.id &&
+        !this.isI18nMessage(handleError.message)
+      ) {
         this.dialogHandler.error(handleError.message);
       }
     }

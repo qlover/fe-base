@@ -11,8 +11,9 @@ import {
   API_BIND_EMAIL_NO_PHONE,
   API_BIND_EMAIL_TAKEN,
   API_BIND_EMAIL_UNSUPPORTED,
-  API_NOT_AUTHORIZED,
-  API_OTP_CODE_INVALID
+  API_LOGIN_REQUIRED,
+  API_OTP_CODE_INVALID,
+  API_USER_NOT_FOUND
 } from '@config/i18n-identifier/api';
 import { I } from '@config/ioc-identifiter';
 import type { BindEmailVerifyResultType } from '@schemas/BindEmailSchema';
@@ -115,7 +116,7 @@ export class BindEmailService implements BindEmailServiceInterface {
   protected async requireFeUser(userId: string): Promise<FeUserRow> {
     const row = await this.feUsersRepository.findById(userId);
     if (!row) {
-      throw new ExecutorError(API_NOT_AUTHORIZED);
+      throw new ExecutorError(API_USER_NOT_FOUND);
     }
     return row;
   }
@@ -290,7 +291,7 @@ export class BindEmailService implements BindEmailServiceInterface {
 
     const user = await this.userService.getSessionUser();
     if (!user) {
-      throw new ExecutorError(API_NOT_AUTHORIZED);
+      throw new ExecutorError(API_LOGIN_REQUIRED);
     }
     return user;
   }

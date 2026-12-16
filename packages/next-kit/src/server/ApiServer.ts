@@ -8,6 +8,7 @@ import {
   NextApiHandler,
   type ResultHandlerInterface
 } from './utils/NextApiHandler';
+import { resolveFailedHttpStatus } from './utils/resolveFailedHttpStatus';
 import type { BootstrapServerContextOptions } from './interfaces/BootstrapServerInterface';
 import type { ServerContextInterface } from './interfaces/ServerContextInterface';
 import type {
@@ -149,7 +150,7 @@ export class ApiServer<
 
     if (!result.success) {
       return NextResponse.json(this.getSafeApiResult(result), {
-        status: contextHttpStatus ?? 400,
+        status: resolveFailedHttpStatus(result.id, contextHttpStatus),
         headers: init?.errorHeaders
       });
     }

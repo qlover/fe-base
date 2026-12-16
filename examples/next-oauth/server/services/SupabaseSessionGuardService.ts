@@ -2,7 +2,7 @@ import { ExecutorError } from '@qlover/fe-corekit/executor';
 import { SupabaseRepo } from '@qlover/next-kit/server';
 import jwt from 'jsonwebtoken';
 import { inject, injectable } from '@shared/container';
-import { API_NOT_AUTHORIZED } from '@config/i18n-identifier/api';
+import { API_LOGIN_REQUIRED } from '@config/i18n-identifier/api';
 import { I } from '@config/ioc-identifiter';
 import type { SeedServerConfigInterface } from '@interfaces/SeedConfigInterface';
 import type { SupabaseSessionGuardInterface } from '@server/interfaces/SupabaseSessionGuardInterface';
@@ -115,7 +115,7 @@ export class SupabaseSessionGuardService implements SupabaseSessionGuardInterfac
     }
 
     await this.oauthSession.clearSession();
-    throw new ExecutorError(API_NOT_AUTHORIZED, 'Supabase session expired');
+    throw new ExecutorError(API_LOGIN_REQUIRED);
   }
 
   /**

@@ -2,7 +2,7 @@ import { ExecutorError } from '@qlover/fe-corekit/executor';
 import { inject, injectable } from '@shared/container';
 import {
   API_DISPLAY_NAME_INVALID,
-  API_NOT_AUTHORIZED
+  API_LOGIN_REQUIRED
 } from '@config/i18n-identifier/api';
 import { I } from '@config/ioc-identifiter';
 import { isValidDisplayName } from '@schemas/DisplayNameSchema';
@@ -47,7 +47,7 @@ export class UserProfileService implements UserProfileServiceInterface {
 
     const sessionUser = await this.userService.getSessionUser();
     if (!sessionUser) {
-      throw new ExecutorError(API_NOT_AUTHORIZED);
+      throw new ExecutorError(API_LOGIN_REQUIRED);
     }
 
     return { ...sessionUser, name: displayName };

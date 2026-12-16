@@ -34,7 +34,7 @@ export class UserFeedbackController {
   ): Promise<UserFeedbackCreateOkType> {
     const parsed = userFeedbackCreateBodySchema.safeParse(body);
     if (!parsed.success) {
-      throw new ExecutorError(API_REQUEST_BODY_EMPTY, 'Invalid feedback body');
+      throw new ExecutorError(API_REQUEST_BODY_EMPTY);
     }
     return this.feedbackService.createForCurrentUser(parsed.data, meta);
   }

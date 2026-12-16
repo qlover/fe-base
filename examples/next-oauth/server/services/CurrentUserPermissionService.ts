@@ -20,7 +20,7 @@ export class CurrentUserPermissionService {
   /**
    * Resolve the role once, then return a sync checker.
    *
-   * @throws ExecutorError(API_NOT_AUTHORIZED) when unauthenticated
+   * @throws ExecutorError(API_LOGIN_REQUIRED) 未登录
    */
   public async createChecker(): Promise<PermissionCheckerType> {
     return this.permissionGuard.createChecker();

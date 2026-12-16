@@ -1,5 +1,5 @@
 import { ExecutorError } from '@qlover/fe-corekit/executor';
-import { API_NOT_AUTHORIZED } from '@config/i18n-identifier/api';
+import { API_LOGIN_REQUIRED } from '@config/i18n-identifier/api';
 import type { UserServiceInterface } from '@interfaces/UserServiceInterface';
 import type { AppApiConfig } from './AppApiRequester';
 import type {
@@ -90,7 +90,7 @@ export class AppApiSessionGatePlugin implements LifecyclePluginInterface<
 
     const ready = await this.resolveUserService().awaitSessionReady();
     if (!ready) {
-      throw new ExecutorError(API_NOT_AUTHORIZED, 'Session not authenticated');
+      throw new ExecutorError(API_LOGIN_REQUIRED);
     }
   }
 }

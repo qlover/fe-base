@@ -5,7 +5,7 @@ import {
   AppApiSessionGatePlugin,
   needsSessionGate
 } from '@/impls/appApi/AppApiSessionGatePlugin';
-import { API_NOT_AUTHORIZED } from '@config/i18n-identifier/api';
+import { API_LOGIN_REQUIRED } from '@config/i18n-identifier/api';
 import type { UserServiceInterface } from '@interfaces/UserServiceInterface';
 import type { ExecutorContextInterface } from '@qlover/fe-corekit/executor';
 
@@ -38,7 +38,7 @@ describe('AppApiSessionGatePlugin', () => {
       } as ExecutorContextInterface<AppApiConfig>)
     ).rejects.toSatisfy(
       (err: unknown) =>
-        err instanceof ExecutorError && err.id === API_NOT_AUTHORIZED
+        err instanceof ExecutorError && err.id === API_LOGIN_REQUIRED
     );
     expect(awaitSessionReady).toHaveBeenCalledTimes(1);
   });

@@ -8,7 +8,10 @@ import {
   sessionHasSystemPermission
 } from '@shared/auth/systemRole';
 import { inject, injectable } from '@shared/container';
-import { API_NOT_AUTHORIZED } from '@config/i18n-identifier/api';
+import {
+  API_LOGIN_REQUIRED,
+  API_PERMISSION_DENIED
+} from '@config/i18n-identifier/api';
 import { FeUsersRepository } from '@server/repositorys/FeUsersRepository';
 import { OAuthUserService } from '@server/services/OAuthUserService';
 import { RolePermissionService } from '@server/services/RolePermissionService';
@@ -54,13 +57,13 @@ export class PermissionGuardService implements PermissionGuardInterface {
     ) {
       return;
     }
-    throw new ExecutorError(API_NOT_AUTHORIZED);
+    throw new ExecutorError(API_PERMISSION_DENIED);
   }
 
   /**
    * 解析一次角色，返回同步 checker（多 key 响应整形用）。
    *
-   * @throws ExecutorError(API_NOT_AUTHORIZED) when unauthenticated
+   * @throws ExecutorError(API_LOGIN_REQUIRED) 未登录
    */
   public async createChecker(): Promise<PermissionCheckerType> {
     const { user, role } = await this.resolveSubject();
@@ -78,7 +81,7 @@ export class PermissionGuardService implements PermissionGuardInterface {
       ((await this.oauthUserService.getSessionUser()) as SessionUserType | null) ??
       ((await this.oauthUserService.getUser(false)) as SessionUserType | null);
     if (!user?.id) {
-      throw new ExecutorError(API_NOT_AUTHORIZED);
+      throw new ExecutorError(API_LOGIN_REQUIRED);
     }
 
     const fromDb = await this.usersRepository

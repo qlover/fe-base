@@ -1,9 +1,8 @@
 'use client';
 
-import { ExecutorError } from '@qlover/fe-corekit/executor';
-import { isI18nKey, type TranslateFn } from '@qlover/next-kit/common';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { AppUserGateway } from '@/impls/AppUserGateway';
+import { describeApiError } from '@/impls/describeApiError';
 import { UserService } from '@/impls/UserService';
 import { useIOC } from '@/uikit/hook/useIOC';
 import { useWarnTranslations } from '@/uikit/hook/useWarnTranslations';
@@ -14,22 +13,12 @@ const RESEND_COOLDOWN_SEC = 60;
 const inputClass =
   'border-primary-border text-primary-text placeholder:text-tertiary-text focus:border-brand focus:ring-brand w-full rounded-xl border bg-bg-container px-4 py-3 text-sm outline-none transition-colors focus:ring-2 focus:ring-offset-0';
 
-function resolveError(err: unknown, fallback: string, t: TranslateFn): string {
-  const translateOrFallback = (key: string): string => {
-    const text = t(key);
-    return !text || text === key ? fallback : text;
-  };
-
-  if (err instanceof ExecutorError && isI18nKey(err.id)) {
-    return translateOrFallback(err.id);
-  }
-  if (err instanceof Error) {
-    if (isI18nKey(err.message)) {
-      return translateOrFallback(err.message);
-    }
-    return err.message || fallback;
-  }
-  return fallback;
+function resolveError(
+  err: unknown,
+  fallback: string,
+  t: Parameters<typeof describeApiError>[2]
+): string {
+  return describeApiError(err, fallback, t);
 }
 
 export type BindEmailFormLabelsType = {

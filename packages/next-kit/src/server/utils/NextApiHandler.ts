@@ -14,7 +14,10 @@ import {
 } from '../../common/interfaces/NextKitApi';
 import type { ServerContextInterface } from '../interfaces/ServerContextInterface';
 import type { LoggerInterface } from '@qlover/logger';
-import { toClientFacingExecutorError } from './normalizeApiExecutorError';
+import {
+  isApiErrorDiagnosticsEnabled,
+  toClientFacingExecutorError
+} from './normalizeApiExecutorError';
 
 export class ResultContext {
   public httpStatus?: number;
@@ -117,9 +120,10 @@ export class NextApiHandler implements ResultHandlerInterface {
     context: ServerContextInterface,
     message?: Error | string
   ): NextKitApiError {
+    const text = message instanceof Error ? message.message : (message ?? '');
     return NextApiHandler.createApiError(
       API_SERVER_ERROR,
-      message instanceof Error ? message.message : (message ?? ''),
+      isApiErrorDiagnosticsEnabled() ? text : '',
       context
     );
   }
@@ -156,7 +160,12 @@ export class NextApiHandler implements ResultHandlerInterface {
       return NextApiHandler.createApiErrorWithCause(error.id, cause, context);
     }
 
-    return NextApiHandler.createApiError(error.id, error.message, context);
+    // 消息若只是 id 本身，不写进信封，页面用词条而不是 api:…
+    return NextApiHandler.createApiError(
+      error.id,
+      error.message === error.id ? '' : error.message,
+      context
+    );
   }
 
   public static createApiError(

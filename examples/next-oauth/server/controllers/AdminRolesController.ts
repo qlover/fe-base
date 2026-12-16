@@ -20,7 +20,7 @@ export class AdminRolesController {
   public async replaceAssignments(body: unknown): Promise<AdminRolesResponse> {
     const parsed = adminRoleAssignmentsPatchSchema.safeParse(body);
     if (!parsed.success) {
-      throw new ExecutorError('api:invalid_params', 'Invalid role assignments');
+      throw new ExecutorError('api:invalid_params');
     }
     return this.rolePermissionService.replaceAssignments(parsed.data);
   }

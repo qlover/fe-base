@@ -10,7 +10,7 @@ export interface SupabaseSessionGuardInterface {
    * Ensure the current user's Supabase session is usable:
    * - cookie session OK: sync rotated refresh tokens back to the app session
    * - cookie session missing: recover with the app session refresh token
-   * - recovery fails: clear the app session and throw `API_NOT_AUTHORIZED`
+   * - recovery fails: clear the app session and throw `API_LOGIN_REQUIRED`
    *
    * No-ops when there is no app session (caller handles auth).
    */

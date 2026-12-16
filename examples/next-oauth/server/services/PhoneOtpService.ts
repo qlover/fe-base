@@ -85,7 +85,7 @@ export class PhoneOtpService {
   }): Promise<SignOtpResult> {
     const phone = normalizePhoneE164(params.phone);
     if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
-      throw new ExecutorError(API_OTP_CODE_INVALID, 'Invalid phone');
+      throw new ExecutorError(API_OTP_CODE_INVALID);
     }
 
     await this.assertPhoneCooldown(phone);

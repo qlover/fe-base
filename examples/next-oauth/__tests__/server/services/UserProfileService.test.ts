@@ -2,7 +2,7 @@ import { ExecutorError } from '@qlover/fe-corekit/executor';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   API_DISPLAY_NAME_INVALID,
-  API_NOT_AUTHORIZED
+  API_LOGIN_REQUIRED
 } from '@config/i18n-identifier/api';
 import {
   displayNameUpdateSchema,
@@ -86,7 +86,7 @@ describe('UserProfileService.updateDisplayName', () => {
       .updateDisplayName('user-1', 'ok_name')
       .catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ExecutorError);
-    expect((error as ExecutorError).id).toBe(API_NOT_AUTHORIZED);
+    expect((error as ExecutorError).id).toBe(API_LOGIN_REQUIRED);
     expect(repo.updateDisplayName).toHaveBeenCalled();
   });
 });
