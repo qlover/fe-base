@@ -1,11 +1,10 @@
 'use client';
 
 import { ArrowPathIcon } from '@heroicons/react/24/outline';
-import { ExecutorError } from '@qlover/fe-corekit/executor';
-import { isI18nKey, type TranslateFn } from '@qlover/next-kit/common';
 import { clsx } from 'clsx';
 import { type FormEvent, type ReactNode, useEffect, useState } from 'react';
 import { AppUserGateway } from '@/impls/AppUserGateway';
+import { describeApiError } from '@/impls/describeApiError';
 import { UserService } from '@/impls/UserService';
 import { LocaleLink } from '@/uikit/components/LocaleLink';
 import { BindEmailForm } from '@/uikit/components-app/account/BindEmailForm';
@@ -37,17 +36,12 @@ const inputClass =
 const inputErrorClass =
   'border-red-500 focus:border-red-500 focus:ring-red-500';
 
-function resolveError(err: unknown, fallback: string, t: TranslateFn): string {
-  if (err instanceof ExecutorError && isI18nKey(err.id)) {
-    return t(err.id);
-  }
-  if (err instanceof Error) {
-    if (isI18nKey(err.message)) {
-      return t(err.message);
-    }
-    return err.message || fallback;
-  }
-  return fallback;
+function resolveError(
+  err: unknown,
+  fallback: string,
+  t: Parameters<typeof describeApiError>[2]
+): string {
+  return describeApiError(err, fallback, t);
 }
 
 function FieldRow(props: { label: string; children: ReactNode }) {

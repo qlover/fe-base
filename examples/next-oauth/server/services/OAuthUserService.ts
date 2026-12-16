@@ -16,7 +16,8 @@ import {
   resolveSupabaseOAuthProvider
 } from '@config/common';
 import {
-  API_NOT_AUTHORIZED,
+  API_LOGIN_REQUIRED,
+  API_OAUTH_INVALID_REQUEST,
   API_USER_NOT_FOUND
 } from '@config/i18n-identifier/api';
 import { I } from '@config/ioc-identifiter';
@@ -147,7 +148,7 @@ export class OAuthUserService
     const result = await this.oauthProvider.refreshUser();
 
     if (!result.user) {
-      throw new ExecutorError(API_NOT_AUTHORIZED);
+      throw new ExecutorError(API_LOGIN_REQUIRED);
     }
 
     return result.user;
@@ -225,7 +226,7 @@ export class OAuthUserService
    */
   public async throwIfNotAuth(): Promise<void> {
     if (!(await this.hasAuth())) {
-      throw new ExecutorError(API_NOT_AUTHORIZED, 'Not authorized');
+      throw new ExecutorError(API_LOGIN_REQUIRED);
     }
   }
 
@@ -332,10 +333,7 @@ export class OAuthUserService
     }
 
     if (!query.code?.trim()) {
-      throw new ExecutorError(
-        API_NOT_AUTHORIZED,
-        'OAuth callback missing authorization code'
-      );
+      throw new ExecutorError(API_OAUTH_INVALID_REQUEST);
     }
 
     const supabase = await this.supabaseRepo.getSupabase();

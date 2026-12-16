@@ -34,11 +34,32 @@ export const API_USER_ALREADY_EXISTS = 'api:user__already_exists';
 export const API_RESPONSE_NOT_OK = 'api:RESPONSE_NOT_OK';
 
 /**
- * @description 未授权
+ * @description 未授权（旧客户端仍可能收到；新抛出请用 login_required / permission_denied）
  * @localZh 未授权
  * @localEn Not authorized
  */
 export const API_NOT_AUTHORIZED = 'api:not_authorized';
+
+/**
+ * @description 当前没有登录会话
+ * @localZh 请先登录
+ * @localEn Please sign in
+ */
+export const API_LOGIN_REQUIRED = 'api:login_required';
+
+/**
+ * @description 已登录但没有该操作的权限
+ * @localZh 没有该操作的权限
+ * @localEn You do not have permission for this action
+ */
+export const API_PERMISSION_DENIED = 'api:permission_denied';
+
+/**
+ * @description Webhook 签名校验失败
+ * @localZh 签名无效
+ * @localEn Invalid signature
+ */
+export const API_WEBHOOK_SIGNATURE_INVALID = 'api:webhook_signature_invalid';
 
 /**
  * @description Cannot change own system role

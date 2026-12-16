@@ -1,7 +1,7 @@
 import { ExecutorError } from '@qlover/fe-corekit/executor';
 import jwt from 'jsonwebtoken';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { API_NOT_AUTHORIZED } from '@config/i18n-identifier/api';
+import { API_LOGIN_REQUIRED } from '@config/i18n-identifier/api';
 import type { SeedServerConfigInterface } from '@interfaces/SeedConfigInterface';
 import type { LoggerInterface } from '@qlover/logger';
 import type { SupabaseRepo } from '@qlover/next-kit/server';
@@ -161,7 +161,7 @@ describe('SupabaseSessionGuardService.ensureForCurrentUser', () => {
     const error = await guard.ensureForCurrentUser().catch((e: unknown) => e);
 
     expect(error).toBeInstanceOf(ExecutorError);
-    expect((error as ExecutorError).id).toBe(API_NOT_AUTHORIZED);
+    expect((error as ExecutorError).id).toBe(API_LOGIN_REQUIRED);
     expect(clearSession).toHaveBeenCalled();
     expect(setSession).not.toHaveBeenCalled();
   });

@@ -1,6 +1,6 @@
 import { ExecutorError } from '@qlover/fe-corekit/executor';
 import { inject, injectable } from '@shared/container';
-import { API_NOT_AUTHORIZED } from '@config/i18n-identifier/api';
+import { API_WEBHOOK_SIGNATURE_INVALID } from '@config/i18n-identifier/api';
 import { I } from '@config/ioc-identifiter';
 import {
   GithubWebhookEvent,
@@ -43,7 +43,7 @@ export class GithubWebhookController {
         reasonCode: verified.reasonCode,
         event: headers.event
       });
-      throw new ExecutorError(API_NOT_AUTHORIZED, verified.reasonCode);
+      throw new ExecutorError(API_WEBHOOK_SIGNATURE_INVALID);
     }
 
     const event = headers.event ?? '';

@@ -10,11 +10,13 @@ import { useStrictEffect } from '@qlover/next-kit/client';
 import { useLocale } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
 import { RequestLogsApi } from '@/impls/appApi/RequestLogsApi';
+import { describeApiError } from '@/impls/describeApiError';
 import { AdminPageShell } from '@/uikit/components-pages/AdminPageShell';
 import { RequestLogsTable } from '@/uikit/components-pages/RequestLogsTable';
 import { PermissionKey, useCan } from '@/uikit/hook/useHasPermission';
 import { useI18nMapping } from '@/uikit/hook/useI18nMapping';
 import { useIOC } from '@/uikit/hook/useIOC';
+import { useWarnTranslations } from '@/uikit/hook/useWarnTranslations';
 import { defaultSearchParams } from '@config/common';
 import { i18nConfig } from '@config/i18n';
 import { adminRequestLogs18n } from '@config/i18n-mapping/admin18n';
@@ -45,6 +47,7 @@ export default function AdminRequestLogsPage({}: AdminRequestLogsProps) {
   const requestLogsApi = useIOC(RequestLogsApi);
   const dialogHandler = useIOC(I.DialogHandler);
   const seoMetadata = useI18nMapping(pageI18n);
+  const t = useWarnTranslations();
   const { allowed: canClear } = useCan(PermissionKey.admin_request_logs_write);
   const [clearing, setClearing] = useState(false);
 
@@ -102,17 +105,16 @@ export default function AdminRequestLogsPage({}: AdminRequestLogsProps) {
           dialogHandler.success(seoMetadata.clearSuccess);
           searchResource.refresh({ page: 1 });
         } catch (error) {
-          dialogHandler.error(
-            error instanceof Error ? error.message : seoMetadata.clear,
-            { error }
-          );
+          dialogHandler.error(describeApiError(error, seoMetadata.clear, t), {
+            error
+          });
           throw error;
         } finally {
           setClearing(false);
         }
       }
     });
-  }, [dialogHandler, requestLogsApi, searchResource, seoMetadata]);
+  }, [dialogHandler, requestLogsApi, searchResource, seoMetadata, t]);
 
   useStrictEffect(() => {
     searchResource.refresh();

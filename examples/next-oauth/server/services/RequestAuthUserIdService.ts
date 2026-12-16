@@ -1,6 +1,6 @@
 import { ExecutorError } from '@qlover/fe-corekit/executor';
 import { inject, injectable } from '@shared/container';
-import { API_NOT_AUTHORIZED } from '@config/i18n-identifier/api';
+import { API_LOGIN_REQUIRED } from '@config/i18n-identifier/api';
 import { OAuthUserService } from '@server/services/OAuthUserService';
 
 /**
@@ -19,7 +19,7 @@ export class RequestAuthUserIdService {
   public async requireUserId(): Promise<string> {
     const user = await this.oauthUserService.getUser();
     if (user == null || !user.id) {
-      throw new ExecutorError(API_NOT_AUTHORIZED, 'Not authorized');
+      throw new ExecutorError(API_LOGIN_REQUIRED);
     }
     return user.id;
   }

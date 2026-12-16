@@ -24,6 +24,7 @@ import { inject, injectable } from '@shared/container';
 import {
   API_CHANGE_PASSWORD_INVALID,
   API_DISPLAY_NAME_INVALID,
+  API_LOGIN_REQUIRED,
   API_MAIL_RECIPIENT_INVALID,
   API_NOT_AUTHORIZED,
   API_OTP_CODE_INVALID
@@ -214,7 +215,10 @@ export class UserController {
       ]);
       return { ...withPerms, credential_token: '' };
     } catch (error) {
-      if (error instanceof ExecutorError && error.id === API_NOT_AUTHORIZED) {
+      if (
+        error instanceof ExecutorError &&
+        (error.id === API_LOGIN_REQUIRED || error.id === API_NOT_AUTHORIZED)
+      ) {
         return null;
       }
       throw error;
@@ -235,7 +239,7 @@ export class UserController {
   ): Promise<ResourceSearchResult<RequestLogRow>> {
     const user = await this.userService.getSessionUser();
     if (!user?.id) {
-      throw new ExecutorError(API_NOT_AUTHORIZED);
+      throw new ExecutorError(API_LOGIN_REQUIRED);
     }
     const criteria = await this.searchParamsValidator.getThrow(query);
     return await this.requestLogsRepository.searchForUser(
@@ -248,7 +252,7 @@ export class UserController {
   public async clearOwnRequestLogs(): Promise<{ deleted: number }> {
     const user = await this.userService.getSessionUser();
     if (!user?.id) {
-      throw new ExecutorError(API_NOT_AUTHORIZED);
+      throw new ExecutorError(API_LOGIN_REQUIRED);
     }
     const deleted = await this.requestLogsRepository.clearForUser(
       String(user.id)
@@ -318,7 +322,7 @@ export class UserController {
   ): Promise<SignOtpResult> {
     const user = await this.userService.getSessionUser();
     if (!user) {
-      throw new ExecutorError(API_NOT_AUTHORIZED);
+      throw new ExecutorError(API_LOGIN_REQUIRED);
     }
     const parsed = bindEmailSendSchema.safeParse(body);
     if (!parsed.success) {
@@ -343,7 +347,7 @@ export class UserController {
   ): Promise<BindEmailVerifyResultType> {
     const user = await this.userService.getSessionUser();
     if (!user) {
-      throw new ExecutorError(API_NOT_AUTHORIZED);
+      throw new ExecutorError(API_LOGIN_REQUIRED);
     }
     const parsed = bindEmailVerifySchema.safeParse(body);
     if (!parsed.success) {
@@ -362,7 +366,7 @@ export class UserController {
   public async listLinkedLogins(): Promise<LinkedLoginType[]> {
     const user = await this.userService.getSessionUser();
     if (!user) {
-      throw new ExecutorError(API_NOT_AUTHORIZED);
+      throw new ExecutorError(API_LOGIN_REQUIRED);
     }
     return this.linkedLoginService.listForUser(user.id);
   }
@@ -376,7 +380,7 @@ export class UserController {
   public async updateDisplayName(body: unknown): Promise<UserSchema> {
     const user = await this.userService.getSessionUser();
     if (!user) {
-      throw new ExecutorError(API_NOT_AUTHORIZED);
+      throw new ExecutorError(API_LOGIN_REQUIRED);
     }
     const parsed = displayNameUpdateSchema.safeParse(body);
     if (!parsed.success) {
@@ -400,7 +404,7 @@ export class UserController {
   ): Promise<void> {
     const user = await this.userService.getSessionUser();
     if (!user) {
-      throw new ExecutorError(API_NOT_AUTHORIZED);
+      throw new ExecutorError(API_LOGIN_REQUIRED);
     }
     const raw = body as Partial<ChangePasswordInput> | null;
     let decrypted: ChangePasswordInput;

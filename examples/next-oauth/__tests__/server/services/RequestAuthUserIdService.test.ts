@@ -1,6 +1,6 @@
 import { ExecutorError } from '@qlover/fe-corekit/executor';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { API_NOT_AUTHORIZED } from '@config/i18n-identifier/api';
+import { API_LOGIN_REQUIRED } from '@config/i18n-identifier/api';
 import type { OAuthUserService } from '@server/services/OAuthUserService';
 import { RequestAuthUserIdService } from '@server/services/RequestAuthUserIdService';
 
@@ -27,6 +27,6 @@ describe('RequestAuthUserIdService', () => {
     const error = await service.requireUserId().catch((e: unknown) => e);
 
     expect(error).toBeInstanceOf(ExecutorError);
-    expect((error as ExecutorError).id).toBe(API_NOT_AUTHORIZED);
+    expect((error as ExecutorError).id).toBe(API_LOGIN_REQUIRED);
   });
 });

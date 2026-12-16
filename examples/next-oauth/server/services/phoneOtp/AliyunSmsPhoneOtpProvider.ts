@@ -70,7 +70,7 @@ export class AliyunSmsPhoneOtpProvider implements PhoneOtpProviderInterface {
         phone: phoneNumbers,
         error
       });
-      throw new ExecutorError(API_SMS_SEND_FAILED, 'Aliyun SMS request failed');
+      throw new ExecutorError(API_SMS_SEND_FAILED);
     }
 
     const bodyText = await response.text();

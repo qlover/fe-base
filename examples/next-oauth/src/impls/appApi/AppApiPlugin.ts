@@ -30,10 +30,7 @@ export class AppApiPlugin implements LifecyclePluginInterface<
     // Important: 当响应数据失败则抛出错误
     if (isRequestAdapterResponse(response)) {
       if (isNextKitApiError(response.data)) {
-        throw new ExecutorError(
-          response.data.message || response.data.id,
-          response
-        );
+        throw new ExecutorError(response.data.id, response);
       }
     }
 

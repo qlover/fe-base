@@ -115,6 +115,7 @@ export {
   toClientFacingExecutorError,
   toStableApiExecutorError
 } from './utils/normalizeApiExecutorError';
+export { resolveFailedHttpStatus } from './utils/resolveFailedHttpStatus';
 export {
   createApiAuditMatcher,
   type ApiAuditMatcher,
